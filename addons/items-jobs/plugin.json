@@ -1,7 +1,7 @@
 {
   "id": "items-jobs",
   "name": "Items and jobs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Completes item, job and gang names inside strings, from ox_inventory, QBCore, Qbox and ESX (SQL). Hovers show the label, weight and grades; unknown names in AddItem, RemoveItem, job checks and SetJob get a warning.",
   "main": "plugin.js",
   "permissions": ["files.read"],

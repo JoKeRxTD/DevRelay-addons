@@ -2,6 +2,15 @@
 :root { color-scheme: dark; }
 :root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
+/* Sidebars are narrow: long names and paths wrap or shorten instead of widening the page. */
+html, body { overflow-x: hidden; }
+body { overflow-wrap: anywhere; }
+li, .item, .row > *, .toolbar > * { min-width: 0; }
+button.link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+button.link:has(.ref-file) { display: inline-flex; overflow: visible; }
+.ref-dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref-file { flex: none; white-space: nowrap; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
 body { margin: 0; padding: 10px 10px 16px; background: transparent; color: var(--dr-fg, #e4e5e8); font: var(--dr-size, 13px) / 1.45 var(--dr-font-ui, system-ui, sans-serif); }
 h1, h2, h3 { font-size: 1em; margin: 12px 0 6px; }
 .muted { color: var(--dr-muted, #a3a6ad); }

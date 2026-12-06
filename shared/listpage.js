@@ -19,7 +19,7 @@
     var $ = function (id) { return document.getElementById(id); };
     var result = null, tab = opts.tabs ? opts.tabs[0].id : null, actions = [];
     function ref(r) {
-      return '<li><button class="link mono small" data-rel="' + esc(r.rel) + '" data-line="' + (r.line || 1) + '">' + esc(r.rel) + ":" + (r.line || 1) + "</button>" +
+      return '<li><button class="link mono small" title="' + esc(r.rel + ":" + (r.line || 1)) + '" data-rel="' + esc(r.rel) + '" data-line="' + (r.line || 1) + '">' + root.DRLua.refLabel(r.rel, r.line || 1) + "</button>" +
         (r.side ? ' <span class="badge ' + esc(r.side) + '">' + esc(r.side === "unknown" ? "?" : r.side) + "</span>" : "") + (r.note ? ' <span class="muted small">' + esc(r.note) + "</span>" : "") + "</li>";
     }
     function render(r, error) {

@@ -24,7 +24,7 @@ var page = DRList.mount({
         title: t.name, mono: true, search: t.name + " " + t.columns.map(function (c) { return c.name; }).join(" "),
         badges: [{ text: t.columns.length + " columns" }].concat(probs.length ? [{ text: probs.length + " ⚠", cls: "warn" }] : []),
         text: t.columns.map(function (c) { return c.name + " " + c.type + (c.primary ? " (key)" : ""); }).join(", "),
-        problems: probs.map(function (p) { return p.rel + ":" + p.line + " " + p.message; }),
+        problems: probs.map(function (p) { return DRLua.shortRef(p.rel, p.line) + " " + p.message; }),
         sections: [
           { label: "Defined", refs: [{ rel: t.rel, line: t.line }] },
           { label: "Used in queries", refs: r.uses[t.name.toLowerCase()] || [], empty: "No queries name this table" },

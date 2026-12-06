@@ -1,7 +1,7 @@
 {
   "id": "saved-locations",
   "name": "Saved locations",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Keep named coordinates per project in .devrelay/locations.json. Add them from the code or an F9 capture, then insert, copy or teleport to them.",
   "main": "plugin.js",
   "permissions": ["files.read", "files.write", "fivem", "clipboard"],

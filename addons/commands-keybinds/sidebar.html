@@ -32,7 +32,7 @@
 (function () {
   var project = null, result = null, tab = "cmd", timer = 0, esc = DRLua.escapeHtml;
   var $ = function (id) { return document.getElementById(id); };
-  var loc = function (x) { return '<button class="link mono small" data-rel="' + esc(x.rel) + '" data-line="' + x.line + '">' + esc(x.rel) + ":" + x.line + "</button>"; };
+  var loc = function (x) { return '<button class="link mono small" title="' + esc(x.rel + ":" + x.line) + '" data-rel="' + esc(x.rel) + '" data-line="' + x.line + '">' + DRLua.refLabel(x.rel, x.line) + "</button>"; };
   var side = function (s) { return '<span class="badge ' + esc(s) + '">' + esc(s === "unknown" ? "?" : s) + "</span>"; };
   function render() {
     if (!result) return;

@@ -30,7 +30,7 @@
   var project = null, result = null, timer = 0, esc = DRLua.escapeHtml;
   var $ = function (id) { return document.getElementById(id); };
   function ref(r) {
-    return '<li><button class="link mono small" data-rel="' + esc(r.rel) + '" data-line="' + r.line + '">' + esc(r.rel) + ":" + r.line + "</button>" +
+    return '<li><button class="link mono small" title="' + esc(r.rel + ":" + r.line) + '" data-rel="' + esc(r.rel) + '" data-line="' + r.line + '">' + DRLua.refLabel(r.rel, r.line) + "</button>" +
       ' <span class="badge ' + esc(r.fileSide) + '">' + esc(r.fileSide) + "</span></li>";
   }
   function render() {

@@ -45,6 +45,26 @@
 
   function dirOf(rel) { var i = rel.lastIndexOf("/"); return i < 0 ? "" : rel.slice(0, i); }
   function baseName(path) { return path.split("/").pop(); }
+  /* Short label for a file location in narrow sidebars: "resource/file.lua:12". The resource is
+     the folder after "resources" (or "system_resources"), skipping [category] folders; without
+     one, the file's own folder is used. Show the full path as a tooltip. */
+  function shortRef(rel, line) {
+    var parts = String(rel || "").split("/").filter(Boolean), file = parts.pop() || "", folder = "";
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^(system_)?resources$/i.test(parts[i])) continue;
+      var j = i + 1;
+      while (j < parts.length && /^\[.*\]$/.test(parts[j])) j++;
+      if (j < parts.length) folder = parts[j];
+    }
+    if (!folder && parts.length) folder = parts[parts.length - 1];
+    return (folder ? folder + "/" : "") + file + (line != null ? ":" + line : "");
+  }
+  /* shortRef as HTML for a link: the folder part shortens with "…" (ui.css .ref-dir) so the
+     file name and line always stay visible. */
+  function refLabel(rel, line) {
+    var label = shortRef(rel, line), cut = label.lastIndexOf("/") + 1;
+    return (cut ? '<span class="ref-dir">' + escapeHtml(label.slice(0, cut)) + "</span>" : "") + '<span class="ref-file">' + escapeHtml(label.slice(cut)) + "</span>";
+  }
 
   /* Glob from fxmanifest ("client/*.lua", "**\/*.lua") to a RegExp over paths in the resource. */
   function globRe(glob) {
@@ -244,6 +264,6 @@
   }
 
   root.DRLua = { stripComments: stripComments, position: position, parseManifest: parseManifest, sideFromPath: sideFromPath, loadProject: loadProject,
-    update: update, inCode: inCode, resourceOf: resourceOf, dirOf: dirOf, baseName: baseName, globRe: globRe, STR: STR, escapeHtml: escapeHtml,
+    update: update, inCode: inCode, resourceOf: resourceOf, dirOf: dirOf, baseName: baseName, shortRef: shortRef, refLabel: refLabel, globRe: globRe, STR: STR, escapeHtml: escapeHtml,
     blockEnd: blockEnd, blocks: blocks, parseTable: parseTable, tableValue: tableValue, distance: distance, closest: closest, loadFiles: loadFiles };
 })(typeof window !== "undefined" ? window : globalThis);

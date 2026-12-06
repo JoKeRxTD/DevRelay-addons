@@ -1,7 +1,7 @@
 {
   "id": "event-matcher",
   "name": "Event matcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pairs TriggerServerEvent, TriggerClientEvent and TriggerEvent with the handlers that receive them. Flags events nothing listens for, typos, wrong sides and handlers missing RegisterNetEvent.",
   "main": "plugin.js",
   "permissions": ["files.read"],
