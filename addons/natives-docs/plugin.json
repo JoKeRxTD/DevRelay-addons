@@ -1,7 +1,7 @@
 {
   "id": "natives-docs",
   "name": "Natives docs",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Hovers and completion for every CFX and GTA V native in Lua: signature, side, namespace, hash and a docs link. Warns when a client-only native is used in a server script, or the other way round.",
   "main": "plugin.js",
   "permissions": ["files.read", "network"],

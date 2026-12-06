@@ -1,7 +1,7 @@
 {
   "id": "security-checks",
   "name": "Security checks",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Finds common FiveM exploits: server events that give money or items using values from the client, player ids trusted from the client, SQL built from strings, ExecuteCommand and load() with outside input, Discord webhooks in client files, and private data sent to every player.",
   "main": "plugin.js",
   "permissions": ["files.read"],

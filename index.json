@@ -5,7 +5,7 @@
       "id": "callback-matcher",
       "name": "Callback matcher",
       "description": "Pairs ox_lib, QBCore and ESX callbacks with the code that triggers them. Flags triggers with no registration, callbacks that are never used and duplicates.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -19,15 +19,15 @@
       ],
       "minApp": "1.15.0",
       "changes": "Updated shared code used by the new addons. No visible changes.",
-      "url": "dist/callback-matcher-1.0.2.zip",
-      "sha256": "5f49b55e213efff55349566c3ce5420e05a2e39db702fc786b2c994dfb96232b",
-      "size": 19078
+      "url": "dist/callback-matcher-1.0.3.zip",
+      "sha256": "5069b1da778cbd9ccb7229be4b0d5b07babbd8d9a7848931670adc7184f13122",
+      "size": 19459
     },
     {
       "id": "commands-keybinds",
       "name": "Commands & keybinds map",
       "description": "Lists every chat command and key mapping in the project (RegisterCommand, RegisterKeyMapping, lib.addCommand, lib.addKeybind, QBCore and ESX) and flags duplicate commands and clashing default keys.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -40,15 +40,15 @@
       ],
       "minApp": "1.15.0",
       "changes": "Updated shared code used by the new addons. No visible changes.",
-      "url": "dist/commands-keybinds-1.0.2.zip",
-      "sha256": "86854571216a963520e955e565c00c6f33f4b71f91d4a78fdc875c8154e62408",
-      "size": 22678
+      "url": "dist/commands-keybinds-1.0.3.zip",
+      "sha256": "dacb5ef8dff0df1a398189aebacb3b1f48f04b1d86de06f1cb9d4a027ea5cd8b",
+      "size": 23054
     },
     {
       "id": "event-matcher",
       "name": "Event matcher",
       "description": "Pairs TriggerServerEvent, TriggerClientEvent and TriggerEvent with the handlers that receive them. Flags events nothing listens for, typos, wrong sides and handlers missing RegisterNetEvent.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -60,9 +60,9 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/event-matcher-1.0.1.zip",
-      "sha256": "1778651bc11e8dbbd7e9018d6468bf411258a755241458ba4f49b52d9cfc1098",
-      "size": 26259
+      "url": "dist/event-matcher-1.0.2.zip",
+      "sha256": "bebd436a3a6a937a731c0649b5f99384fa69930f9e383482206b93e72a35c121",
+      "size": 26634
     },
     {
       "id": "framework-bridge",
@@ -93,7 +93,7 @@
       "id": "items-jobs",
       "name": "Items and jobs",
       "description": "Completes item, job and gang names inside strings, from ox_inventory, QBCore, Qbox and ESX (SQL). Hovers show the label, weight and grades; unknown names in AddItem, RemoveItem, job checks and SetJob get a warning.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -108,15 +108,15 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/items-jobs-1.0.1.zip",
-      "sha256": "e3b8ec2a2e2d406d09704a3324fc862cf8bfef8777f3f684183a6f8e45ece090",
-      "size": 31482
+      "url": "dist/items-jobs-1.0.2.zip",
+      "sha256": "df5e8d16128ee42b3b15ce77900e2fcc86abdc8185eae3ad3b8f3fa143394b1b",
+      "size": 31861
     },
     {
       "id": "locale-checker",
       "name": "Locale checker",
       "description": "Checks locale keys in ESX, QBCore and ox_lib resources: keys the code uses that no language defines, keys missing from some languages, and keys nothing uses.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -128,15 +128,15 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/locale-checker-1.0.1.zip",
-      "sha256": "c5403baadd0d2b30604ad68b5d1bbe1fa4ae8f8bc0fa1522239430470d639f71",
-      "size": 28229
+      "url": "dist/locale-checker-1.0.2.zip",
+      "sha256": "ff13ed6467310ce3ed13e39d3917ee830b889855e7c834eefae2469dd4e71bf9",
+      "size": 28605
     },
     {
       "id": "natives-docs",
       "name": "Natives docs",
       "description": "Hovers and completion for every CFX and GTA V native in Lua: signature, side, namespace, hash and a docs link. Warns when a client-only native is used in a server script, or the other way round.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read",
@@ -151,9 +151,9 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/natives-docs-1.0.1.zip",
-      "sha256": "6f6bfe8aec90f63bedae7c49380dbf0caacb898ecf50d1414cd6c79d74d41bec",
-      "size": 223538
+      "url": "dist/natives-docs-1.0.2.zip",
+      "sha256": "06b52b1149e3199b71618629b6d3b8222791404f00548fb7a81416be7741d407",
+      "size": 223918
     },
     {
       "id": "nui-starter",
@@ -184,7 +184,7 @@
       "id": "performance-hints",
       "name": "Performance hints",
       "description": "Finds work that runs every frame and slows the game: heavy natives in Wait(0) loops, network events and exports every frame, distance checks that never sleep, slow distance natives and database queries inside loops.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -197,15 +197,15 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/performance-hints-1.0.1.zip",
-      "sha256": "f839ad6c04c9410a756d6a330fc9997861c5950a0c9ff336e0b36bbdfdbba875",
-      "size": 27586
+      "url": "dist/performance-hints-1.0.2.zip",
+      "sha256": "15ce2b0fdbc9787e94be774b10ea7cf6777f732dc9b79cbc91e2b357010352d8",
+      "size": 27963
     },
     {
       "id": "resource-docs",
       "name": "Resource docs generator",
       "description": "Writes a README for a FiveM resource from its code: exports, events by side, commands and keys, callbacks, Config options and dependencies. Your own text in the README is kept.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "JoKeR",
       "permissions": [
         "files.read",
@@ -218,9 +218,9 @@
       ],
       "minApp": "1.15.0",
       "changes": "Latent events (TriggerLatentServerEvent / TriggerLatentClientEvent) are now listed.",
-      "url": "dist/resource-docs-1.0.2.zip",
-      "sha256": "76becbfaa8687f39dc58a00294cb8784df5938f9e9709b48a35e1898742ba07b",
-      "size": 15464
+      "url": "dist/resource-docs-1.0.3.zip",
+      "sha256": "ae1a7281a38fdccc55ade4b3635edf604341077101c35f0eebf3c737b6460b8b",
+      "size": 15648
     },
     {
       "id": "saved-locations",
@@ -249,7 +249,7 @@
       "id": "security-checks",
       "name": "Security checks",
       "description": "Finds common FiveM exploits: server events that give money or items using values from the client, player ids trusted from the client, SQL built from strings, ExecuteCommand and load() with outside input, Discord webhooks in client files, and private data sent to every player.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -262,15 +262,15 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/security-checks-1.0.1.zip",
-      "sha256": "43c8b3f5704ddfe40742540110498f96dc0a839292089498f941bf192ff1e082",
-      "size": 29273
+      "url": "dist/security-checks-1.0.2.zip",
+      "sha256": "c97f5296519afe754518d0eef727e3273260e8ef2e95d133b1ff8bec209d06bb",
+      "size": 29643
     },
     {
       "id": "sql-schema",
       "name": "SQL schema browser",
       "description": "Reads the tables in your project's .sql files. Browse them in the sidebar, complete table and column names inside MySQL and oxmysql queries, hover for column types, and get warnings for unknown tables and columns.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -284,9 +284,9 @@
       ],
       "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/sql-schema-1.0.1.zip",
-      "sha256": "06b8fd148a3c39344cde6d2dea07f0a179556becbe2792d250968536db63a27b",
-      "size": 31742
+      "url": "dist/sql-schema-1.0.2.zip",
+      "sha256": "4d6e12a59567609fadf635982ac91cd8ac20e1f10e174f97605ce138f19efa11",
+      "size": 32118
     }
   ]
 }

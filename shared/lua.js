@@ -45,6 +45,11 @@
 
   function dirOf(rel) { var i = rel.lastIndexOf("/"); return i < 0 ? "" : rel.slice(0, i); }
   function baseName(path) { return path.split("/").pop(); }
+  /* Files project scans leave out: dependencies and caches, and FXServer's own files - the server
+     build's citizen/ folder (also inside alpine/ on Linux) and system_resources/ (txAdmin's monitor
+     and other built-in resources). Players' servers cannot change those, so findings there are noise. */
+  var SKIP_RE = /(^|\/)(node_modules|\.git|cache|citizen|system_resources)\//i;
+  function skipPath(rel) { return SKIP_RE.test(String(rel)); }
   /* Short label for a file location in narrow sidebars: "resource/file.lua:12". The resource is
      the folder after "resources" (or "system_resources"), skipping [category] folders; without
      one, the file's own folder is used. Show the full path as a tooltip. */
@@ -107,7 +112,7 @@
      { files: [{ rel, text, code, side, resource }], resources: { dir: { name, dir, manifest, rel } } } */
   async function loadProject(devrelay, opts) {
     opts = opts || {};
-    var list = (await devrelay.files.list(".lua")).filter(function (f) { return /\.lua$/i.test(f) && !/(^|\/)(node_modules|\.git|cache)\//.test(f); });
+    var list = (await devrelay.files.list(".lua")).filter(function (f) { return /\.lua$/i.test(f) && !skipPath(f); });
     var limit = opts.limit || 1500, resources = {};
     for (var i = 0; i < list.length; i++) {
       var name = baseName(list[i]).toLowerCase();
@@ -254,7 +259,7 @@
 
   /* Reads non-Lua files whose path contains query and matches the extension RegExp. */
   async function loadFiles(devrelay, query, ext, limit) {
-    var list = (await devrelay.files.list(query)).filter(function (f) { return ext.test(f) && !/(^|\/)(node_modules|\.git|cache)\//.test(f); }).slice(0, limit || 400), out = [];
+    var list = (await devrelay.files.list(query)).filter(function (f) { return ext.test(f) && !skipPath(f); }).slice(0, limit || 400), out = [];
     for (var k = 0; k < list.length; k += 12) {
       var batch = list.slice(k, k + 12);
       var texts = await Promise.all(batch.map(function (rel) { return devrelay.files.read(rel).catch(function () { return null; }); }));
@@ -264,6 +269,6 @@
   }
 
   root.DRLua = { stripComments: stripComments, position: position, parseManifest: parseManifest, sideFromPath: sideFromPath, loadProject: loadProject,
-    update: update, inCode: inCode, resourceOf: resourceOf, dirOf: dirOf, baseName: baseName, shortRef: shortRef, refLabel: refLabel, globRe: globRe, STR: STR, escapeHtml: escapeHtml,
+    update: update, inCode: inCode, resourceOf: resourceOf, dirOf: dirOf, baseName: baseName, skipPath: skipPath, shortRef: shortRef, refLabel: refLabel, globRe: globRe, STR: STR, escapeHtml: escapeHtml,
     blockEnd: blockEnd, blocks: blocks, parseTable: parseTable, tableValue: tableValue, distance: distance, closest: closest, loadFiles: loadFiles };
 })(typeof window !== "undefined" ? window : globalThis);

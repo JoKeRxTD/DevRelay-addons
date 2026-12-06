@@ -1,7 +1,7 @@
 {
   "id": "resource-docs",
   "name": "Resource docs generator",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Writes a README for a FiveM resource from its code: exports, events by side, commands and keys, callbacks, Config options and dependencies. Your own text in the README is kept.",
   "main": "plugin.js",
   "permissions": ["files.read", "files.write"]

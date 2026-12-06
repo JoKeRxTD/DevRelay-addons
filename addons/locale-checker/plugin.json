@@ -1,7 +1,7 @@
 {
   "id": "locale-checker",
   "name": "Locale checker",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Checks locale keys in ESX, QBCore and ox_lib resources: keys the code uses that no language defines, keys missing from some languages, and keys nothing uses.",
   "main": "plugin.js",
   "permissions": ["files.read"],

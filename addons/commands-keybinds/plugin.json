@@ -1,7 +1,7 @@
 {
   "id": "commands-keybinds",
   "name": "Commands & keybinds map",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Lists every chat command and key mapping in the project (RegisterCommand, RegisterKeyMapping, lib.addCommand, lib.addKeybind, QBCore and ESX) and flags duplicate commands and clashing default keys.",
   "main": "plugin.js",
   "permissions": ["files.read"],
