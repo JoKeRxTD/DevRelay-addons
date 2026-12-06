@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/ui.css">
+<style>
+  .actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .actions button { padding: 3px 7px; font-size: .92em; }
+  .group { margin: 12px 0 2px; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; }
+  .edit { display: grid; gap: 4px; margin-top: 6px; }
+  .capture { border-style: dashed; }
+  .danger { color: var(--dr-danger, #f07178); }
+  #status { min-height: 1.2em; }
+</style>
+</head>
+<body>
+<div class="row">
+  <input id="q" class="grow" type="search" placeholder="Search locations" aria-label="Search locations">
+</div>
+<div class="toolbar">
+  <button id="add" class="primary" title="Save the vector under the cursor (or the selection)">Save from cursor</button>
+  <select id="format" aria-label="Insert as" style="width:auto">
+    <option value="vector4">vector4</option><option value="vector3">vector3</option><option value="table">table</option>
+  </select>
+</div>
+<p id="status" class="muted small" role="status"></p>
+<div id="captures"></div>
+<div id="list"></div>
+<script src="/__devrelay.js"></script>
+<script src="/store.js"></script>
+<script>
+(function () {
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var $ = function (id) { return document.getElementById(id); };
+  var data = { locations: [] }, captures = [], editing = null, confirmDelete = null, loaded = false;
+
+  function status(text) { $("status").textContent = text || ""; }
+  function fail(e) { status(String(e && e.message || e)); }
+
+  async function reload() {
+    try { data = await Locations.load(devrelay); loaded = true; render(); }
+    catch (e) { fail(e); }
+  }
+  async function change(fn, done) {
+    try { data = await Locations.load(devrelay); fn(data); await Locations.save(devrelay, data); render(); status(done); }
+    catch (e) { fail(e); }
+  }
+
+  function render() {
+    var q = $("q").value.trim().toLowerCase(), fmt = $("format").value;
+    $("captures").innerHTML = captures.map(function (c, i) {
+      return '<div class="item capture"><div class="title">F9 capture' + (c.name ? " by " + esc(c.name) : "") + (c.vehicle ? ' <span class="badge">vehicle</span>' : "") + '</div>' +
+        '<div class="mono small muted">' + esc(Locations.format(c, "vector4")) + '</div>' +
+        '<div class="actions"><button data-capture-save="' + i + '">Save</button><button data-capture-copy="' + i + '">Copy</button><button data-capture-drop="' + i + '">Dismiss</button></div></div>';
+    }).join("");
+    var shown = data.locations.filter(function (l) { return !q || (l.name + " " + l.group + " " + l.notes).toLowerCase().indexOf(q) >= 0; });
+    if (!loaded) { $("list").innerHTML = '<p class="muted">Loading…</p>'; return; }
+    if (!data.locations.length) {
+      $("list").innerHTML = '<p class="empty muted">No saved locations yet.<br><br>Put the cursor on a vector3(…) or vector4(…) and press <b>Save from cursor</b>, or capture a position in game with F9.</p>';
+      return;
+    }
+    var groups = {};
+    shown.forEach(function (l) { (groups[l.group || ""] = groups[l.group || ""] || []).push(l); });
+    var names = Object.keys(groups).sort(function (a, b) { return a === "" ? -1 : b === "" ? 1 : a.localeCompare(b); });
+    $("list").innerHTML = (shown.length ? "" : '<p class="empty muted">No locations match.</p>') + names.map(function (g) {
+      return (g || names.length > 1 ? '<div class="group muted">' + esc(g || "No group") + "</div>" : "") + groups[g].map(function (l) {
+        if (editing === l.id) return '<div class="item"><div class="edit">' +
+          '<input type="text" id="e-name" value="' + esc(l.name) + '" aria-label="Name" placeholder="Name">' +
+          '<input type="text" id="e-group" value="' + esc(l.group) + '" aria-label="Group" placeholder="Group (optional)" list="groups">' +
+          '<input type="text" id="e-notes" value="' + esc(l.notes) + '" aria-label="Notes" placeholder="Notes (optional)">' +
+          '<input type="text" id="e-pos" class="mono" value="' + esc(Locations.format(l, "vector4")) + '" aria-label="Position">' +
+          '<div class="actions"><button class="primary" data-save="' + l.id + '">Save</button><button data-cancel="1">Cancel</button></div></div></div>';
+        return '<div class="item"><div class="title">' + esc(l.name) + "</div>" +
+          '<div class="mono small muted">' + esc(Locations.format(l, fmt)) + "</div>" +
+          (l.notes ? '<div class="small">' + esc(l.notes) + "</div>" : "") +
+          '<div class="actions"><button data-insert="' + l.id + '" title="Insert at the cursor">Insert</button><button data-copy="' + l.id + '">Copy</button>' +
+          '<button data-tp="' + l.id + '" title="Teleport the first player on the server (needs the in-game link)">Teleport</button>' +
+          '<button data-edit="' + l.id + '">Edit</button>' +
+          (confirmDelete === l.id ? '<button class="danger" data-delete="' + l.id + '">Delete?</button>' : '<button data-ask-delete="' + l.id + '">Delete</button>') + "</div></div>";
+      }).join("");
+    }).join("") + '<datalist id="groups">' + Object.keys(groups).filter(Boolean).map(function (g) { return '<option value="' + esc(g) + '">'; }).join("") + "</datalist>";
+  }
+
+  function find(id) { return data.locations.find(function (l) { return l.id === id; }); }
+
+  document.body.addEventListener("click", async function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var d = b.dataset, fmt = $("format").value, l;
+    try {
+      if (d.insert && (l = find(d.insert))) { await devrelay.insertText(Locations.format(l, fmt)); status("Inserted " + l.name + "."); }
+      else if (d.copy && (l = find(d.copy))) { await devrelay.clipboard.write(Locations.format(l, fmt)); status("Copied " + l.name + "."); }
+      else if (d.tp && (l = find(d.tp))) { status("Teleporting…"); var r = await devrelay.fivem.teleport(l); status("Teleported player " + r.player + " to " + l.name + "."); }
+      else if (d.edit) { editing = d.edit; confirmDelete = null; render(); var n = $("e-name"); if (n) { n.focus(); n.select(); } }
+      else if (d.cancel) { editing = null; render(); }
+      else if (d.save) {
+        var pos = Locations.parse($("e-pos").value);
+        if (!pos) return status("The position must be a vector3(…) or vector4(…).");
+        var name = $("e-name").value.trim() || "Location", group = $("e-group").value.trim(), notes = $("e-notes").value.trim(), id = d.save;
+        editing = null;
+        await change(function (all) { var x = all.locations.find(function (y) { return y.id === id; }); if (x) { x.name = name; x.group = group; x.notes = notes; x.x = pos.x; x.y = pos.y; x.z = pos.z; x.h = pos.h; } }, "Saved " + name + ".");
+      }
+      else if (d.askDelete) { confirmDelete = d.askDelete; render(); }
+      else if (d.delete) { var gone = find(d.delete); confirmDelete = null; await change(function (all) { all.locations = all.locations.filter(function (y) { return y.id !== d.delete; }); }, "Deleted " + (gone ? gone.name : "the location") + "."); }
+      else if (d.captureSave != null) { var c = captures.splice(+d.captureSave, 1)[0]; var saved = await Locations.add(devrelay, c, c.name ? "Capture by " + c.name : "Capture", "Captures"); await reload(); editing = saved.id; render(); }
+      else if (d.captureCopy != null) { await devrelay.clipboard.write(Locations.format(captures[+d.captureCopy], fmt)); status("Copied the capture."); }
+      else if (d.captureDrop != null) { captures.splice(+d.captureDrop, 1); render(); }
+    } catch (err) { fail(err); }
+  });
+  document.body.addEventListener("keydown", function (e) {
+    if (!editing) return;
+    if (e.key === "Enter") { var s = document.querySelector("[data-save]"); if (s) s.click(); }
+    if (e.key === "Escape") { editing = null; render(); }
+  });
+
+  $("add").onclick = async function () {
+    try {
+      var f = await devrelay.getActiveFile();
+      var pos = f && (Locations.parse(f.selection) || Locations.parse(f.lineText));
+      if (!pos) return status("Put the cursor on a vector3(…), vector4(…) or { x =, y =, z = } first.");
+      var loc = await Locations.add(devrelay, pos);
+      await reload(); editing = loc.id; render();
+      var n = $("e-name"); if (n) { n.focus(); n.select(); }
+    } catch (e) { fail(e); }
+  };
+  $("q").addEventListener("input", render);
+  $("format").addEventListener("change", render);
+
+  devrelay.on("save", function (e) { if (e.rel === Locations.FILE && !editing) reload(); });
+  devrelay.on("fivemCoords", async function (c) {
+    var s = await devrelay.getSettings();
+    if (s.autoAddCaptures) return setTimeout(reload, 400);
+    captures.unshift(c); captures = captures.slice(0, 5); render();
+  });
+  devrelay.getSettings().then(function (s) { $("format").value = s.format || "vector4"; render(); }, function () {});
+  reload();
+})();
+</script>
+</body>
+</html>

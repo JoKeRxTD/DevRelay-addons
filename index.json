@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "addons": [
+    {
+      "id": "callback-matcher",
+      "name": "Callback matcher",
+      "description": "Pairs ox_lib, QBCore and ESX callbacks with the code that triggers them. Flags triggers with no registration, callbacks that are never used and duplicates.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "ox_lib",
+        "QBCore",
+        "ESX"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/callback-matcher-1.0.0.zip",
+      "sha256": "a26aa35ca77d6df9d3ca02b98d3be82adc3bd5bb6d8608596b0cf25213f23b35",
+      "size": 14788
+    },
+    {
+      "id": "commands-keybinds",
+      "name": "Commands & keybinds map",
+      "description": "Lists every chat command and key mapping in the project (RegisterCommand, RegisterKeyMapping, lib.addCommand, lib.addKeybind, QBCore and ESX) and flags duplicate commands and clashing default keys.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Commands",
+        "Keybinds"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/commands-keybinds-1.0.0.zip",
+      "sha256": "d46b5287dcb922f1a41800d951e5847919936dd46b8cfbec7757cbd42d5dd4a5",
+      "size": 17166
+    },
+    {
+      "id": "resource-docs",
+      "name": "Resource docs generator",
+      "description": "Writes a README for a FiveM resource from its code: exports, events by side, commands and keys, callbacks, Config options and dependencies. Your own text in the README is kept.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read",
+        "files.write"
+      ],
+      "tags": [
+        "FiveM",
+        "Docs",
+        "README"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/resource-docs-1.0.0.zip",
+      "sha256": "045940e80d65b22ee556d6394a2c16d1232ccbd8c2cbd4a6c43ff45b5c84bfa2",
+      "size": 13110
+    },
+    {
+      "id": "saved-locations",
+      "name": "Saved locations",
+      "description": "Keep named coordinates per project in .devrelay/locations.json. Add them from the code or an F9 capture, then insert, copy or teleport to them.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read",
+        "files.write",
+        "fivem",
+        "clipboard"
+      ],
+      "tags": [
+        "FiveM",
+        "Coordinates",
+        "Team"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/saved-locations-1.0.0.zip",
+      "sha256": "9dd2f5278ecfa6ea551c6a11d5945ca8251f068fe32a825d4df52221a95aa067",
+      "size": 9567
+    }
+  ]
+}

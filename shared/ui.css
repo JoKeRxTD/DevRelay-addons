@@ -1,0 +1,35 @@
+/* Shared look for addon sidebar pages. DevRelay sends its theme as --dr-* variables. */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 10px 10px 16px; background: transparent; color: var(--dr-fg, #e4e5e8); font: var(--dr-size, 13px) / 1.45 var(--dr-font-ui, system-ui, sans-serif); }
+h1, h2, h3 { font-size: 1em; margin: 12px 0 6px; }
+.muted { color: var(--dr-muted, #a3a6ad); }
+.small { font-size: .9em; }
+.mono { font-family: var(--dr-font-mono, Consolas, monospace); }
+.row { display: flex; gap: 6px; align-items: center; }
+.grow { flex: 1; min-width: 0; }
+input[type=search], input[type=text], select { width: 100%; padding: 5px 8px; border-radius: var(--dr-radius, 6px); border: 1px solid var(--dr-border, #2b2c30); background: var(--dr-surface, #1b1c1f); color: inherit; font: inherit; }
+button { padding: 5px 9px; border-radius: var(--dr-radius, 6px); border: 1px solid var(--dr-border, #2b2c30); background: var(--dr-surface, #1b1c1f); color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+button:hover { border-color: var(--dr-accent, #5b8def); }
+button.primary { background: var(--dr-accent, #5b8def); border-color: var(--dr-accent, #5b8def); color: var(--dr-accent-fg, #fff); }
+button.link { border: 0; background: none; padding: 0; color: var(--dr-accent, #5b8def); text-align: left; }
+button.link:hover { text-decoration: underline; }
+button:disabled { opacity: .5; cursor: default; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--dr-border, #2b2c30); margin: 8px 0; }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--dr-muted, #a3a6ad); }
+.tabs button[aria-selected=true] { color: var(--dr-fg, #e4e5e8); border-bottom-color: var(--dr-accent, #5b8def); }
+.list { list-style: none; margin: 0; padding: 0; }
+.item { padding: 7px 8px; border: 1px solid var(--dr-border, #2b2c30); border-radius: var(--dr-radius, 6px); margin: 6px 0; background: var(--dr-surface, rgba(127,127,127,.06)); }
+.item .title { font-weight: 600; word-break: break-word; }
+.badge { display: inline-block; padding: 0 6px; border-radius: 9px; font-size: .85em; border: 1px solid var(--dr-border, #2b2c30); color: var(--dr-muted, #a3a6ad); margin-left: 4px; }
+.badge.warn { color: var(--dr-warning, #e5b454); border-color: currentColor; }
+.badge.ok { color: var(--dr-success, #4fc38a); border-color: currentColor; }
+.badge.client { color: #6cb6ff; border-color: currentColor; }
+.badge.server { color: #f0a35e; border-color: currentColor; }
+.badge.shared { color: #b392f0; border-color: currentColor; }
+.refs { margin: 4px 0 0; padding-left: 14px; }
+.refs li { margin: 2px 0; }
+.empty { padding: 16px 4px; text-align: center; }
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.check { display: flex; gap: 6px; align-items: center; }

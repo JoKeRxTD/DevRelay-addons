@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/ui.css">
+<style>
+  .problem { color: var(--dr-warning, #e5b454); margin: 3px 0 0; font-size: .92em; }
+  .key { font-family: var(--dr-font-mono, monospace); padding: 0 6px; border: 1px solid var(--dr-border, #2b2c30); border-bottom-width: 2px; border-radius: 4px; }
+  .meta { margin-top: 3px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <input id="q" class="grow" type="search" placeholder="Filter by name, key or resource" aria-label="Filter">
+  <button id="rescan" title="Read the project again">Rescan</button>
+</div>
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-cmd" aria-selected="true">Commands</button>
+  <button role="tab" id="t-key" aria-selected="false">Keys</button>
+</div>
+<div class="toolbar">
+  <label class="check small"><input id="problems" type="checkbox"> Only clashes</label>
+  <select id="side" aria-label="Side" style="width:auto"><option value="">All sides</option><option value="client">Client</option><option value="server">Server</option><option value="shared">Shared</option></select>
+</div>
+<p id="summary" class="muted small">Reading the project…</p>
+<ul id="list" class="list"></ul>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/analyze.js"></script>
+<script>
+(function () {
+  var project = null, result = null, tab = "cmd", timer = 0, esc = DRLua.escapeHtml;
+  var $ = function (id) { return document.getElementById(id); };
+  var loc = function (x) { return '<button class="link mono small" data-rel="' + esc(x.rel) + '" data-line="' + x.line + '">' + esc(x.rel) + ":" + x.line + "</button>"; };
+  var side = function (s) { return '<span class="badge ' + esc(s) + '">' + esc(s === "unknown" ? "?" : s) + "</span>"; };
+  function render() {
+    if (!result) return;
+    var q = $("q").value.trim().toLowerCase(), only = $("problems").checked, sd = $("side").value, html;
+    var match = function (x, text) { return (!q || text.toLowerCase().indexOf(q) >= 0) && (!sd || x.side === sd); };
+    if (tab === "cmd") {
+      var cmds = result.commands.filter(function (c) { return match(c, c.name + " " + c.resource + " " + c.help + " " + (c.key ? c.key.key : "")) && (!only || c.clashes.length); });
+      html = cmds.map(function (c) {
+        return '<li class="item"><div class="title mono">/' + esc(c.name) + " " + side(c.side) + (c.restricted ? ' <span class="badge">restricted</span>' : "") + (c.key && c.key.key ? ' <span class="key">' + esc(c.key.key) + "</span>" : "") + "</div>" +
+          (c.help ? '<div class="small">' + esc(c.help) + "</div>" : "") +
+          c.clashes.map(function (o) { return '<p class="problem">Also registered in ' + esc(o.resource || "") + " " + loc(o) + "</p>"; }).join("") +
+          '<div class="meta muted small">' + esc(c.via) + (c.resource ? " · " + esc(c.resource) : "") + " · " + loc(c) + "</div></li>";
+      }).join("");
+      if (!cmds.length) html = '<li class="empty muted">' + (result.commands.length ? "No commands match." : "No commands found.") + "</li>";
+    } else {
+      var keys = result.keys.filter(function (k) { return match(k, k.command + " " + k.key + " " + k.description + " " + k.resource) && (!only || k.clashes.length); });
+      html = keys.map(function (k) {
+        return '<li class="item"><div class="title">' + (k.key ? '<span class="key">' + esc(k.key) + "</span> " : '<span class="muted">No default key</span> ') + '<span class="mono">' + esc(k.command) + "</span> " + side(k.side) + (k.mapper !== "keyboard" ? ' <span class="badge">' + esc(k.mapper) + "</span>" : "") + "</div>" +
+          (k.description ? '<div class="small">' + esc(k.description) + "</div>" : "") +
+          k.clashes.map(function (o) { return '<p class="problem">Same key as ' + esc(o.command) + " " + loc(o) + "</p>"; }).join("") +
+          (k.missing ? '<p class="problem">No matching RegisterCommand found.</p>' : "") +
+          '<div class="meta muted small">' + esc(k.via) + (k.resource ? " · " + esc(k.resource) : "") + " · " + loc(k) + "</div></li>";
+      }).join("");
+      if (!keys.length) html = '<li class="empty muted">' + (result.keys.length ? "No key mappings match." : "No key mappings found.") + "</li>";
+    }
+    var clashes = result.problems.filter(function (p) { return p.severity === "warning"; }).length;
+    $("summary").textContent = result.commands.length + " commands, " + result.keys.length + " key mappings" + (clashes ? ", " + clashes + " clashes." : ", no clashes.") + (project.truncated ? " Only the first 1500 Lua files were read." : "");
+    $("list").innerHTML = html;
+  }
+  async function scan() {
+    $("summary").textContent = "Reading the project…";
+    try { project = await DRLua.loadProject(devrelay); result = CommandsMap.analyze(project); render(); }
+    catch (e) { $("summary").textContent = String(e && e.message || e); }
+  }
+  function setTab(t) { tab = t; $("t-cmd").setAttribute("aria-selected", t === "cmd"); $("t-key").setAttribute("aria-selected", t === "key"); render(); }
+  $("t-cmd").onclick = function () { setTab("cmd"); };
+  $("t-key").onclick = function () { setTab("key"); };
+  $("list").addEventListener("click", function (e) { var b = e.target.closest("[data-rel]"); if (b) devrelay.openFile(b.dataset.rel, +b.dataset.line); });
+  ["q", "problems", "side"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("rescan").onclick = scan;
+  devrelay.on("save", function (e) {
+    if (!project || !/\.lua$/i.test(e.rel)) return;
+    if (e.text == null) return scan();
+    DRLua.update(project, e.rel, e.text);
+    clearTimeout(timer); timer = setTimeout(function () { result = CommandsMap.analyze(project); render(); }, 300);
+  });
+  scan();
+})();
+</script>
+</body>
+</html>

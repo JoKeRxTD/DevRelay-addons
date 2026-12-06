@@ -1,0 +1,13 @@
+{
+  "id": "saved-locations",
+  "name": "Saved locations",
+  "version": "1.0.0",
+  "description": "Keep named coordinates per project in .devrelay/locations.json. Add them from the code or an F9 capture, then insert, copy or teleport to them.",
+  "main": "plugin.js",
+  "permissions": ["files.read", "files.write", "fivem", "clipboard"],
+  "sidebar": { "title": "Locations", "page": "sidebar.html", "icon": "icon.svg" },
+  "settings": [
+    { "key": "autoAddCaptures", "label": "Save every F9 capture", "type": "boolean", "default": false, "description": "Adds each position you capture in game with F9 to the list. When off, captures show at the top of the tab to save by hand." },
+    { "key": "format", "label": "Insert as", "type": "select", "default": "vector4", "options": ["vector3", "vector4", "table"], "description": "What Insert writes into the code." }
+  ]
+}

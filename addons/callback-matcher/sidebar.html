@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/ui.css">
+<style>
+  .fw { font-size: .85em; }
+  .problem { color: var(--dr-warning, #e5b454); margin: 3px 0 0; font-size: .92em; }
+  .label { font-size: .85em; text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="row">
+  <input id="q" class="grow" type="search" placeholder="Filter callbacks" aria-label="Filter callbacks">
+  <button id="rescan" title="Read the project again">Rescan</button>
+</div>
+<div class="toolbar">
+  <label class="check small"><input id="problems" type="checkbox"> Only problems</label>
+  <select id="fw" aria-label="Framework" style="width:auto">
+    <option value="">All frameworks</option><option value="ox">ox_lib</option><option value="qb">QBCore</option><option value="esx">ESX</option>
+  </select>
+</div>
+<p id="summary" class="muted small">Reading the project…</p>
+<ul id="list" class="list"></ul>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/analyze.js"></script>
+<script>
+(function () {
+  var project = null, result = null, timer = 0, esc = DRLua.escapeHtml;
+  var $ = function (id) { return document.getElementById(id); };
+  function ref(r) {
+    return '<li><button class="link mono small" data-rel="' + esc(r.rel) + '" data-line="' + r.line + '">' + esc(r.rel) + ":" + r.line + "</button>" +
+      ' <span class="badge ' + esc(r.fileSide) + '">' + esc(r.fileSide) + "</span></li>";
+  }
+  function render() {
+    if (!result) return;
+    var q = $("q").value.trim().toLowerCase(), only = $("problems").checked, fw = $("fw").value;
+    var shown = result.callbacks.filter(function (c) {
+      return (!q || c.name.toLowerCase().indexOf(q) >= 0) && (!only || c.problems.length) && (!fw || c.family === fw);
+    });
+    var bad = result.callbacks.filter(function (c) { return c.problems.length; }).length;
+    $("summary").textContent = result.callbacks.length + " callbacks" + (bad ? ", " + bad + " with problems" : ", all matched") + (project.truncated ? ". Only the first 1500 Lua files were read." : ".");
+    $("list").innerHTML = shown.length ? shown.map(function (c) {
+      return '<li class="item"><div class="title mono">' + esc(c.name) + ' <span class="badge fw">' + esc(c.framework) + "</span>" +
+        (c.problems.length ? ' <span class="badge warn">' + c.problems.length + " problem" + (c.problems.length > 1 ? "s" : "") + "</span>" : ' <span class="badge ok">matched</span>') + "</div>" +
+        c.problems.map(function (p) { return '<p class="problem">' + esc(p) + "</p>"; }).join("") +
+        '<div class="label muted">Registered (' + c.registers.length + ")</div>" + (c.registers.length ? '<ul class="refs">' + c.registers.map(ref).join("") + "</ul>" : '<p class="muted small">Nowhere in this project</p>') +
+        '<div class="label muted">Triggered (' + c.triggers.length + ")</div>" + (c.triggers.length ? '<ul class="refs">' + c.triggers.map(ref).join("") + "</ul>" : '<p class="muted small">Never</p>') +
+        "</li>";
+    }).join("") : '<li class="empty muted">' + (result.callbacks.length ? "No callbacks match." : "No ox_lib, QBCore or ESX callbacks found in this project.") + "</li>";
+  }
+  async function scan() {
+    $("summary").textContent = "Reading the project…";
+    try { project = await DRLua.loadProject(devrelay); result = CallbackMatcher.analyze(project); render(); }
+    catch (e) { $("summary").textContent = String(e && e.message || e); }
+  }
+  $("list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rel]");
+    if (b) devrelay.openFile(b.dataset.rel, +b.dataset.line);
+  });
+  ["q", "problems", "fw"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("rescan").onclick = scan;
+  devrelay.on("save", function (e) {
+    if (!project || !/\.lua$/i.test(e.rel)) return;
+    if (e.text == null) return scan();
+    DRLua.update(project, e.rel, e.text);
+    clearTimeout(timer); timer = setTimeout(function () { result = CallbackMatcher.analyze(project); render(); }, 300);
+  });
+  scan();
+})();
+</script>
+</body>
+</html>

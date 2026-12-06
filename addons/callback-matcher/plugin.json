@@ -1,0 +1,12 @@
+{
+  "id": "callback-matcher",
+  "name": "Callback matcher",
+  "version": "1.0.0",
+  "description": "Pairs ox_lib, QBCore and ESX callbacks with the code that triggers them. Flags triggers with no registration, callbacks that are never used and duplicates.",
+  "main": "plugin.js",
+  "permissions": ["files.read"],
+  "sidebar": { "title": "Callbacks", "page": "sidebar.html", "icon": "icon.svg" },
+  "settings": [
+    { "key": "showUnused", "label": "Flag callbacks that are never triggered", "type": "boolean", "default": true, "description": "Shows an info note in Problems on registrations nothing in the project calls." }
+  ]
+}
