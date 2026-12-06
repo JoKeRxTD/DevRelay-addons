@@ -1,0 +1,12 @@
+{
+  "id": "event-matcher",
+  "name": "Event matcher",
+  "version": "1.0.0",
+  "description": "Pairs TriggerServerEvent, TriggerClientEvent and TriggerEvent with the handlers that receive them. Flags events nothing listens for, typos, wrong sides and handlers missing RegisterNetEvent.",
+  "main": "plugin.js",
+  "permissions": ["files.read"],
+  "sidebar": { "title": "Events", "page": "sidebar.html", "icon": "icon.svg" },
+  "settings": [
+    { "key": "flagUnused", "label": "Flag network events nothing triggers", "type": "boolean", "default": true, "description": "An info note on RegisterNetEvent handlers that no script in the project triggers." }
+  ]
+}

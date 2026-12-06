@@ -3,6 +3,9 @@
    DevRelay's addon marketplace reads. Run: node build.cjs
    - Files from shared/ are copied into an addon when it uses them (<script src="/lua.js">,
      <link href="/ui.css">), and "/* @include lua.js *\/" in a .js file is replaced by that file.
+   - An addon's templates/ folder is not zipped as files: "/* @templates *\/" in a .js file becomes
+     var TEMPLATES = { "path": "text", … }. Plugin pages can't fetch() their own files (they are
+     sandboxed), so text they need goes into scripts.
    - Each zip's SHA-256 goes into index.json; DevRelay refuses a download that does not match. */
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib'), crypto = require('node:crypto');
@@ -39,7 +42,7 @@ function zip(entries) {
 function filesIn(dir, base = '') {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (e.name.startsWith('.') || e.name === 'addon.json') continue;
+    if (e.name.startsWith('.') || e.name === 'addon.json' || (!base && e.name === 'templates')) continue;
     const rel = base ? base + '/' + e.name : e.name;
     if (e.isDirectory()) out.push(...filesIn(path.join(dir, e.name), rel));
     else out.push(rel);
@@ -62,6 +65,13 @@ function build(id) {
         if (fs.existsSync(path.join(dir, name))) return fs.readFileSync(path.join(dir, name), 'utf8');
         if (!sharedNames.includes(name)) throw Error(id + ': unknown include ' + name);
         return fs.readFileSync(path.join(SHARED, name), 'utf8');
+      });
+      text = text.replace(/\/\* @templates \*\//g, () => {
+        const tdir = path.join(dir, 'templates');
+        if (!fs.existsSync(tdir)) throw Error(id + ': @templates needs a templates/ folder');
+        const all = {};
+        for (const t of filesIn(tdir)) all[t] = fs.readFileSync(path.join(tdir, t), 'utf8').replace(/\r\n/g, '\n');
+        return 'var TEMPLATES = ' + JSON.stringify(all, null, 1) + ';';
       });
       for (const name of sharedNames) if (text.includes('"/' + name + '"')) used.add(name);
       data = Buffer.from(text.replace(/\r\n/g, '\n'), 'utf8');

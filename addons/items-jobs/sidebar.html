@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css"></head>
+<body>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/runner.js"></script>
+<script src="/listpage.js"></script>
+<script src="/analyze.js"></script>
+<script>
+var NAMES = { items: "items", jobs: "jobs", gangs: "gangs" };
+DRList.mount({
+  placeholder: "Filter by name or label",
+  tabs: [{ id: "items", label: "Items" }, { id: "jobs", label: "Jobs" }, { id: "gangs", label: "Gangs" }],
+  problemsLabel: "Only unknown names",
+  analyze: ItemsJobs.analyze, load: ItemsJobs.load, onSave: ItemsJobs.onSave,
+  summary: function (r, tab) {
+    var unknown = Object.keys(r.uses[tab]).filter(function (n) { return !r.lists[tab][n]; }).length;
+    return r.counts[tab] + " " + NAMES[tab] + " defined" + (unknown ? ", " + unknown + " unknown names used." : ".") + " Insert puts the name at the cursor.";
+  },
+  items: function (r, tab) {
+    var list = r.lists[tab], out = Object.keys(list).sort().map(function (name) {
+      var x = list[name], used = r.uses[tab][name] || [];
+      return {
+        title: name, mono: true, search: name + " " + x.label,
+        badges: [{ text: x.source }].concat(tab === "items" && x.weight != null ? [{ text: x.weight + " g" }] : []),
+        text: x.label + (x.description ? " – " + x.description : "") + (x.grades && x.grades.length ? " · grades: " + x.grades.map(function (g) { return g.grade + " " + g.name; }).join(", ") : ""),
+        flagged: false,
+        sections: [
+          { label: "Defined", refs: [{ rel: x.rel, line: x.line }] },
+          { label: "Used", refs: used, empty: "Not used by name" },
+        ],
+        actions: [{ label: "Insert", run: function () { return devrelay.insertText(name); } }],
+      };
+    });
+    Object.keys(r.uses[tab]).sort().forEach(function (name) {
+      if (list[name]) return;
+      out.unshift({ title: name, mono: true, search: name, badges: [{ text: "unknown", cls: "warn" }], flagged: true,
+        problems: ["Not in the " + (tab === "items" ? "item list" : tab + " list") + "."], sections: [{ label: "Used", refs: r.uses[tab][name] }] });
+    });
+    return out;
+  },
+  empty: function (r, tab) { return r.counts[tab] ? "Nothing matches." : tab === "items" ? "No item list found (ox_inventory/data/items.lua, qb-core/shared/items.lua or INSERT INTO items in a .sql file)." : "No " + tab + " list found (shared/" + tab + ".lua" + (tab === "jobs" ? " or INSERT INTO jobs in a .sql file" : "") + ")."; },
+});
+</script>
+</body></html>

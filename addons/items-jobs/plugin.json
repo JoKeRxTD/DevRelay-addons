@@ -1,0 +1,12 @@
+{
+  "id": "items-jobs",
+  "name": "Items and jobs",
+  "version": "1.0.0",
+  "description": "Completes item, job and gang names inside strings, from ox_inventory, QBCore, Qbox and ESX (SQL). Hovers show the label, weight and grades; unknown names in AddItem, RemoveItem, job checks and SetJob get a warning.",
+  "main": "plugin.js",
+  "permissions": ["files.read"],
+  "sidebar": { "title": "Items & jobs", "page": "sidebar.html", "icon": "icon.svg" },
+  "settings": [
+    { "key": "warnUnknown", "label": "Warn about unknown item and job names", "type": "boolean", "default": true, "description": "Only when the project has an item list or a jobs list." }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "id": "callback-matcher",
   "name": "Callback matcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Pairs ox_lib, QBCore and ESX callbacks with the code that triggers them. Flags triggers with no registration, callbacks that are never used and duplicates.",
   "main": "plugin.js",
   "permissions": ["files.read"],

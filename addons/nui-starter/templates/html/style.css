@@ -1,0 +1,68 @@
+/* The game draws the page over the world, so the page itself stays transparent. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  font-family: Inter, "Segoe UI", Roboto, sans-serif;
+  color: #e9ecef;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.browser {
+  background: #1a1b1e;
+}
+.hidden {
+  display: none !important;
+}
+.card {
+  width: 360px;
+  padding: 20px;
+  border-radius: 10px;
+  background: #25262b;
+  border: 1px solid #373a40;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+.badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(34, 139, 230, 0.2);
+  color: #74c0fc;
+}
+.muted {
+  color: #909296;
+  font-size: 13px;
+}
+.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+button {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  background: #228be6;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+button.secondary {
+  background: #373a40;
+}

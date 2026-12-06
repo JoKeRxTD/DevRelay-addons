@@ -1,0 +1,9 @@
+/* The game draws the page over the world, so the page itself stays transparent. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: transparent !important;
+  user-select: none;
+}

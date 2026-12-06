@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css"></head>
+<body>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/runner.js"></script>
+<script src="/listpage.js"></script>
+<script src="/analyze.js"></script>
+<script>
+DRList.mount({
+  placeholder: "Filter resources or keys",
+  analyze: LocaleChecker.analyze, load: LocaleChecker.load, onSave: LocaleChecker.onSave,
+  summary: function (r) {
+    var bad = r.resources.filter(function (x) { return x.unknown.length; }).length;
+    return r.resources.length + " resources with locale files, " + (bad ? bad + " use keys no language defines." : "every key the code uses is defined.");
+  },
+  items: function (r) {
+    return r.resources.map(function (x) {
+      var langs = Object.keys(x.langs).sort(), gaps = langs.filter(function (l) { return x.missing[l].length; });
+      var problems = x.unknown.length ? ["Undefined keys: " + x.unknown.map(function (u) { return u.key; }).filter(function (k, i, a) { return a.indexOf(k) === i; }).join(", ")] : [];
+      gaps.forEach(function (l) { problems.push(l + " is missing " + x.missing[l].length + ": " + x.missing[l].slice(0, 12).join(", ") + (x.missing[l].length > 12 ? ", …" : "")); });
+      return {
+        title: x.name, search: x.name + " " + x.uses.map(function (u) { return u.key; }).join(" "),
+        flagged: x.unknown.length > 0 || gaps.length > 0,
+        badges: langs.map(function (l) { return { text: l, cls: x.missing[l].length ? "warn" : "ok" }; }),
+        text: x.keys + " keys, used " + x.uses.length + " times" + (x.dynamic ? " (" + x.dynamic + " built at runtime)" : "") + (x.unused.length ? ", " + x.unused.length + " unused" : "") + ".",
+        problems: problems,
+        sections: [
+          { label: "Language files", refs: langs.map(function (l) { return { rel: x.langs[l].rel, line: 1, note: l + (x.langs[l].error ? " – " + x.langs[l].error : "") }; }) },
+          { label: "Undefined keys used", refs: x.unknown.map(function (u) { return { rel: u.rel, line: u.line, side: u.side, note: u.key }; }), empty: "None" },
+        ],
+      };
+    });
+  },
+  empty: function (r) { return r.resources.length ? "No resources match." : "No locale files found (locales/*.lua, locales/*.json)."; },
+});
+</script>
+</body></html>

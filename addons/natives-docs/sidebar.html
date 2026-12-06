@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css">
+<style>.sig{white-space:pre-wrap;word-break:break-word}#side{width:auto;flex:0 0 auto}</style></head>
+<body>
+<div class="row"><input id="q" class="grow" type="search" placeholder="Search natives (name, hash or namespace)" aria-label="Search natives">
+<select id="side" aria-label="Side"><option value="">Any side</option><option value="c">Client</option><option value="s">Server</option></select></div>
+<p id="summary" class="muted small">Loading natives…</p>
+<ul id="list" class="list"></ul>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/natives.js"></script>
+<script>
+var esc = DRLua.escapeHtml, shown = [];
+function render() {
+  var q = document.getElementById("q").value, side = document.getElementById("side").value;
+  shown = Natives.search(q, side, 80);
+  document.getElementById("summary").textContent = q ? shown.length + (shown.length === 80 ? "+" : "") + " matches." : "Type to search " + "the natives. Insert puts the name at the cursor.";
+  document.getElementById("list").innerHTML = shown.map(function (x, i) {
+    return '<li class="item"><div class="title mono">' + esc(x.lua) + ' <span class="badge ' + (x.side === "s" ? "server" : x.side === "c" ? "client" : "shared") + '">' + esc(Natives.SIDE[x.side]) + '</span> <span class="badge">' + esc(x.ns) + '</span></div>' +
+      '<div class="small mono sig">' + esc(Natives.signature(x)) + '</div>' +
+      '<div class="muted small mono">' + esc(x.name) + " · " + esc(x.hash) + '</div>' +
+      '<div class="toolbar"><button data-insert="' + i + '">Insert</button><button data-copy="' + i + '">Copy docs link</button></div></li>';
+  }).join("") || (q ? '<li class="empty muted">No natives match.</li>' : "");
+}
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("side").addEventListener("input", render);
+document.body.addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.insert) devrelay.insertText(shown[+b.dataset.insert].lua);
+  if (b.dataset.copy) {
+    var url = Natives.docsUrl(shown[+b.dataset.copy]);
+    (devrelay.clipboard && devrelay.clipboard.write ? devrelay.clipboard.write(url) : navigator.clipboard.writeText(url)).then(function () { document.getElementById("summary").textContent = "Copied " + url; }, function () { document.getElementById("summary").textContent = url; });
+  }
+});
+Natives.load().then(function (db) { document.getElementById("summary").textContent = db.list.length + " natives (list from " + db.generated + ")."; render(); }, function (e) { document.getElementById("summary").textContent = String(e.message || e); });
+</script>
+</body></html>

@@ -33,3 +33,7 @@ button:disabled { opacity: .5; cursor: default; }
 .empty { padding: 16px 4px; text-align: center; }
 .toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 .check { display: flex; gap: 6px; align-items: center; }
+.problem { color: var(--dr-warning, #e5b454); margin: 3px 0 0; font-size: .92em; }
+.label { font-size: .85em; text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+.item .toolbar { margin: 6px 0 0; }
+.item .toolbar button { padding: 3px 7px; font-size: .92em; }

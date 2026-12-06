@@ -1,0 +1,12 @@
+{
+  "id": "sql-schema",
+  "name": "SQL schema browser",
+  "version": "1.0.0",
+  "description": "Reads the tables in your project's .sql files. Browse them in the sidebar, complete table and column names inside MySQL and oxmysql queries, hover for column types, and get warnings for unknown tables and columns.",
+  "main": "plugin.js",
+  "permissions": ["files.read"],
+  "sidebar": { "title": "SQL schema", "page": "sidebar.html", "icon": "icon.svg" },
+  "settings": [
+    { "key": "check", "label": "Check table and column names in queries", "type": "boolean", "default": true, "description": "Unknown tables and, in queries that use one table, unknown columns. Tables from resources outside the project only get an info note." }
+  ]
+}

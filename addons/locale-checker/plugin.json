@@ -1,0 +1,12 @@
+{
+  "id": "locale-checker",
+  "name": "Locale checker",
+  "version": "1.0.0",
+  "description": "Checks locale keys in ESX, QBCore and ox_lib resources: keys the code uses that no language defines, keys missing from some languages, and keys nothing uses.",
+  "main": "plugin.js",
+  "permissions": ["files.read"],
+  "sidebar": { "title": "Locales", "page": "sidebar.html", "icon": "icon.svg" },
+  "settings": [
+    { "key": "flagUnused", "label": "Flag unused locale keys", "type": "boolean", "default": true, "description": "An info note on keys no code in the resource uses. Skipped for resources that build keys at runtime." }
+  ]
+}

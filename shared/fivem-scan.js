@@ -94,8 +94,8 @@
     var on = calls(file, /\bRegisterNetEvent/, function (a) { var n = str(a[0]); return n && { name: n, kind: "net" }; })
       .concat(calls(file, /\bRegisterServerEvent/, function (a) { var n = str(a[0]); return n && { name: n, kind: "net" }; }))
       .concat(calls(file, /\bAddEventHandler/, function (a) { var n = str(a[0]); return n && { name: n, kind: "handler" }; }));
-    var sends = calls(file, /\bTriggerServerEvent/, function (a) { var n = str(a[0]); return n && { name: n, to: "server" }; })
-      .concat(calls(file, /\bTriggerClientEvent/, function (a) { var n = str(a[0]); return n && { name: n, to: "client" }; }))
+    var sends = calls(file, /\bTrigger(?:Latent)?ServerEvent/, function (a) { var n = str(a[0]); return n && { name: n, to: "server" }; })
+      .concat(calls(file, /\bTrigger(?:Latent)?ClientEvent/, function (a) { var n = str(a[0]); return n && { name: n, to: "client", target: (a[1] || "").trim() }; }))
       .concat(calls(file, /\bTriggerEvent/, function (a) { var n = str(a[0]); return n && { name: n, to: "local" }; }));
     return { on: on, sends: sends };
   }
@@ -112,5 +112,23 @@
     return { defined: defined, used: used };
   }
 
-  root.DRScan = { callArgs: callArgs, str: str, strList: strList, field: field, calls: calls, commands: commands, keymaps: keymaps, events: events, exports: exportsOf };
+  /* Event handlers with an inline function: RegisterNetEvent / AddEventHandler('name', function(a, b) … end).
+     Returns { name, net, params, start (of "function"), end, line, column, endColumn, side, rel }. */
+  function handlers(file) {
+    var out = [], re = /\b(RegisterNetEvent|RegisterServerEvent|AddEventHandler)\s*\(\s*(['"])((?:\\.|(?!\2)[^\\\n])*)\2\s*,\s*function\s*\(([^)]*)\)/g, m;
+    while ((m = re.exec(file.code))) {
+      if (!L.inCode(file, m.index)) continue;
+      var fn = m.index + m[0].lastIndexOf("function"), end = L.blockEnd(file.masked, fn), pos = L.position(file.text, m.index);
+      out.push({ name: m[3], net: m[1] !== "AddEventHandler", params: m[4].split(",").map(function (x) { return x.trim(); }).filter(function (x) { return /^[A-Za-z_]\w*$/.test(x); }),
+        start: fn, end: end, line: pos.line, column: pos.column, endColumn: pos.column + m[1].length, side: file.side, rel: file.rel, resource: file.resource });
+    }
+    return out;
+  }
+
+  /* Game and framework events that come from outside the project. */
+  var BUILTIN_EVENTS = /^(onResourceStart|onResourceStop|onResourceStarting|onClientResourceStart|onClientResourceStop|onServerResourceStart|onServerResourceStop|playerDropped|playerConnecting|playerJoining|playerEnteredScope|playerLeftScope|gameEventTriggered|populationPedCreating|entityCreated|entityCreating|entityRemoved|weaponDamageEvent|explosionEvent|chatMessage|baseevents:.*|txAdmin:.*|txsv:.*)$/;
+  var FRAMEWORK_PREFIX = /^(esx|esx_\w+|QBCore|qb-\w+|qbx_\w+|qbx|ox|ox_\w+|chat|txAdmin|hud|pma-voice|cfx|__cfx_\w+|ps-\w+|okokNotify|mythic_notify)[:.]/i;
+
+  root.DRScan = { callArgs: callArgs, str: str, strList: strList, field: field, calls: calls, commands: commands, keymaps: keymaps, events: events, exports: exportsOf,
+    handlers: handlers, BUILTIN_EVENTS: BUILTIN_EVENTS, FRAMEWORK_PREFIX: FRAMEWORK_PREFIX };
 })(typeof window !== "undefined" ? window : globalThis);

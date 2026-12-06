@@ -1,1 +1,1 @@
-{ "tags": ["FiveM", "Docs", "README"], "minApp": "1.15.0" }
+{"tags":["FiveM","Docs","README"],"minApp":"1.15.0","changes":"Latent events (TriggerLatentServerEvent / TriggerLatentClientEvent) are now listed."}

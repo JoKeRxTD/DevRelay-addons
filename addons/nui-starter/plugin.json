@@ -1,0 +1,8 @@
+{
+  "id": "nui-starter",
+  "name": "NUI starter",
+  "version": "1.0.0",
+  "description": "Adds a NUI page to a resource: React + TypeScript + Mantine (Vite) or plain HTML, CSS and JS. Includes the Lua side (open command, NUI callbacks, exports) and updates fxmanifest.lua.",
+  "main": "plugin.js",
+  "permissions": ["files.read", "files.write", "terminal"]
+}

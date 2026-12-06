@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css">
+<style>.cols{margin:4px 0 0;padding:0;list-style:none}.cols li{display:flex;gap:6px;font-size:12px}.cols .t{color:var(--dr-muted,#888)}</style></head>
+<body>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/runner.js"></script>
+<script src="/listpage.js"></script>
+<script src="/analyze.js"></script>
+<script>
+function selectFor(t) { return "SELECT " + t.columns.map(function (c) { return c.name; }).join(", ") + " FROM " + t.name + " WHERE " + (t.columns.find(function (c) { return c.primary; }) || t.columns[0] || { name: "id" }).name + " = ?"; }
+var page = DRList.mount({
+  placeholder: "Filter tables or columns",
+  problemsLabel: "Only tables with problems",
+  analyze: SqlSchema.analyze, load: SqlSchema.load, onSave: SqlSchema.onSave,
+  summary: function (r) { return r.tables.length + " tables, " + r.queries + " queries in Lua" + (r.problems.length ? ", " + r.problems.length + " unknown names." : "."); },
+  items: function (r) {
+    var byTable = {};
+    r.problems.forEach(function (p) { if (p.table) (byTable[p.table.toLowerCase()] = byTable[p.table.toLowerCase()] || []).push(p); });
+    return r.tables.map(function (t) {
+      var probs = byTable[t.name.toLowerCase()] || [];
+      return {
+        title: t.name, mono: true, search: t.name + " " + t.columns.map(function (c) { return c.name; }).join(" "),
+        badges: [{ text: t.columns.length + " columns" }].concat(probs.length ? [{ text: probs.length + " ⚠", cls: "warn" }] : []),
+        text: t.columns.map(function (c) { return c.name + " " + c.type + (c.primary ? " (key)" : ""); }).join(", "),
+        problems: probs.map(function (p) { return p.rel + ":" + p.line + " " + p.message; }),
+        sections: [
+          { label: "Defined", refs: [{ rel: t.rel, line: t.line }] },
+          { label: "Used in queries", refs: r.uses[t.name.toLowerCase()] || [], empty: "No queries name this table" },
+        ],
+        actions: [
+          { label: "Insert name", run: function () { return devrelay.insertText(t.name); } },
+          { label: "Insert SELECT", run: function () { return devrelay.insertText(selectFor(t)); } },
+        ],
+      };
+    });
+  },
+  empty: function (r) { return r.tables.length ? "No tables match." : "No CREATE TABLE found in the project's .sql files."; },
+});
+</script>
+</body></html>

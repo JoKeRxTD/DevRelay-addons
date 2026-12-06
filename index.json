@@ -5,7 +5,7 @@
       "id": "callback-matcher",
       "name": "Callback matcher",
       "description": "Pairs ox_lib, QBCore and ESX callbacks with the code that triggers them. Flags triggers with no registration, callbacks that are never used and duplicates.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -18,16 +18,16 @@
         "ESX"
       ],
       "minApp": "1.15.0",
-      "changes": "",
-      "url": "dist/callback-matcher-1.0.0.zip",
-      "sha256": "a26aa35ca77d6df9d3ca02b98d3be82adc3bd5bb6d8608596b0cf25213f23b35",
-      "size": 14788
+      "changes": "Updated shared code used by the new addons. No visible changes.",
+      "url": "dist/callback-matcher-1.0.1.zip",
+      "sha256": "cec359eaf82d25279d287d60fd5cd626a599ac745e7406382bdaf6063ae32848",
+      "size": 17910
     },
     {
       "id": "commands-keybinds",
       "name": "Commands & keybinds map",
       "description": "Lists every chat command and key mapping in the project (RegisterCommand, RegisterKeyMapping, lib.addCommand, lib.addKeybind, QBCore and ESX) and flags duplicate commands and clashing default keys.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "JoKeR",
       "permissions": [
         "files.read"
@@ -39,16 +39,173 @@
         "Keybinds"
       ],
       "minApp": "1.15.0",
+      "changes": "Updated shared code used by the new addons. No visible changes.",
+      "url": "dist/commands-keybinds-1.0.1.zip",
+      "sha256": "cb47a2288ab75df7e6574d32438e6d44ac15491f3086ec837a070c1b41442c38",
+      "size": 21513
+    },
+    {
+      "id": "event-matcher",
+      "name": "Event matcher",
+      "description": "Pairs TriggerServerEvent, TriggerClientEvent and TriggerEvent with the handlers that receive them. Flags events nothing listens for, typos, wrong sides and handlers missing RegisterNetEvent.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Events"
+      ],
+      "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/commands-keybinds-1.0.0.zip",
-      "sha256": "d46b5287dcb922f1a41800d951e5847919936dd46b8cfbec7757cbd42d5dd4a5",
-      "size": 17166
+      "url": "dist/event-matcher-1.0.0.zip",
+      "sha256": "8f278317d9384dea471a04c270c672c091c55018f8fc79e211258ee97351d85f",
+      "size": 25090
+    },
+    {
+      "id": "framework-bridge",
+      "name": "Framework bridge",
+      "description": "Adds a bridge/ folder to a resource with one set of functions that work on Qbox, ESX and QBCore: players, jobs, money, items (ox_inventory too) and notifications. The manifest is updated for you.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read",
+        "files.write",
+        "terminal"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Qbox",
+        "ESX",
+        "QBCore",
+        "Generator"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/framework-bridge-1.0.0.zip",
+      "sha256": "282481684cd8487531dce34ccd278d63ec5b4f9715fb74fbb455d2831b5e93be",
+      "size": 5760
+    },
+    {
+      "id": "items-jobs",
+      "name": "Items and jobs",
+      "description": "Completes item, job and gang names inside strings, from ox_inventory, QBCore, Qbox and ESX (SQL). Hovers show the label, weight and grades; unknown names in AddItem, RemoveItem, job checks and SetJob get a warning.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Completion",
+        "ox_inventory",
+        "QBCore",
+        "ESX"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/items-jobs-1.0.0.zip",
+      "sha256": "7163d45fde9c3eca774a1933bc604c6b8ef0fa0bc22a1281513429883f07c7bb",
+      "size": 30319
+    },
+    {
+      "id": "locale-checker",
+      "name": "Locale checker",
+      "description": "Checks locale keys in ESX, QBCore and ox_lib resources: keys the code uses that no language defines, keys missing from some languages, and keys nothing uses.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Locales"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/locale-checker-1.0.0.zip",
+      "sha256": "3b06f5c818c4e5f56e729f0639252e06edf393bc76d0ef1290b6929a7c8f4bcc",
+      "size": 27061
+    },
+    {
+      "id": "natives-docs",
+      "name": "Natives docs",
+      "description": "Hovers and completion for every CFX and GTA V native in Lua: signature, side, namespace, hash and a docs link. Warns when a client-only native is used in a server script, or the other way round.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read",
+        "network"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Natives",
+        "Docs",
+        "Completion"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/natives-docs-1.0.0.zip",
+      "sha256": "77c30d0744a4b714283b67d548e9dc953432f4596982dfc15d796d38a09a7fe9",
+      "size": 222390
+    },
+    {
+      "id": "nui-starter",
+      "name": "NUI starter",
+      "description": "Adds a NUI page to a resource: React + TypeScript + Mantine (Vite) or plain HTML, CSS and JS. Includes the Lua side (open command, NUI callbacks, exports) and updates fxmanifest.lua.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read",
+        "files.write",
+        "terminal"
+      ],
+      "tags": [
+        "FiveM",
+        "NUI",
+        "React",
+        "TypeScript",
+        "Mantine",
+        "Generator"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/nui-starter-1.0.0.zip",
+      "sha256": "d3bea5b5b547a87eda664f4ae9d815d65b9fb69101170df0fd60fc49822a13c5",
+      "size": 9223
+    },
+    {
+      "id": "performance-hints",
+      "name": "Performance hints",
+      "description": "Finds work that runs every frame and slows the game: heavy natives in Wait(0) loops, network events and exports every frame, distance checks that never sleep, slow distance natives and database queries inside loops.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Performance",
+        "resmon"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/performance-hints-1.0.0.zip",
+      "sha256": "9eae0a4aa284bea28050d2421d80391f362b7a15a06e81f70aa5a94600b4dfa1",
+      "size": 26419
     },
     {
       "id": "resource-docs",
       "name": "Resource docs generator",
       "description": "Writes a README for a FiveM resource from its code: exports, events by side, commands and keys, callbacks, Config options and dependencies. Your own text in the README is kept.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "JoKeR",
       "permissions": [
         "files.read",
@@ -60,16 +217,16 @@
         "README"
       ],
       "minApp": "1.15.0",
-      "changes": "",
-      "url": "dist/resource-docs-1.0.0.zip",
-      "sha256": "045940e80d65b22ee556d6394a2c16d1232ccbd8c2cbd4a6c43ff45b5c84bfa2",
-      "size": 13110
+      "changes": "Latent events (TriggerLatentServerEvent / TriggerLatentClientEvent) are now listed.",
+      "url": "dist/resource-docs-1.0.1.zip",
+      "sha256": "04b3353eb338e2f0f7a3eaa06082fc922fdd27c6157092c629c026630727e7c1",
+      "size": 15000
     },
     {
       "id": "saved-locations",
       "name": "Saved locations",
       "description": "Keep named coordinates per project in .devrelay/locations.json. Add them from the code or an F9 capture, then insert, copy or teleport to them.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "JoKeR",
       "permissions": [
         "files.read",
@@ -83,10 +240,53 @@
         "Team"
       ],
       "minApp": "1.15.0",
+      "changes": "Updated shared code used by the new addons. No visible changes.",
+      "url": "dist/saved-locations-1.0.1.zip",
+      "sha256": "e64dd3042a8d13b064e7329b2269377cafb466583d14e1388d00836763479dc0",
+      "size": 9648
+    },
+    {
+      "id": "security-checks",
+      "name": "Security checks",
+      "description": "Finds common FiveM exploits: server events that give money or items using values from the client, player ids trusted from the client, SQL built from strings, ExecuteCommand and load() with outside input, Discord webhooks in client files, and private data sent to every player.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "Security",
+        "Anticheat"
+      ],
+      "minApp": "1.15.0",
       "changes": "",
-      "url": "dist/saved-locations-1.0.0.zip",
-      "sha256": "9dd2f5278ecfa6ea551c6a11d5945ca8251f068fe32a825d4df52221a95aa067",
-      "size": 9567
+      "url": "dist/security-checks-1.0.0.zip",
+      "sha256": "e216485b964217b72076b811ca830a4417f1219501c51294c28146dc4040f5b2",
+      "size": 28106
+    },
+    {
+      "id": "sql-schema",
+      "name": "SQL schema browser",
+      "description": "Reads the tables in your project's .sql files. Browse them in the sidebar, complete table and column names inside MySQL and oxmysql queries, hover for column types, and get warnings for unknown tables and columns.",
+      "version": "1.0.0",
+      "author": "JoKeR",
+      "permissions": [
+        "files.read"
+      ],
+      "tags": [
+        "FiveM",
+        "Lua",
+        "SQL",
+        "oxmysql",
+        "Completion"
+      ],
+      "minApp": "1.15.0",
+      "changes": "",
+      "url": "dist/sql-schema-1.0.0.zip",
+      "sha256": "200269136808c015bc5fe3597d6e42d0d5e52d45c699e316517d8ec35fa0e556",
+      "size": 30567
     }
   ]
 }

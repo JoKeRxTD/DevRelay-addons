@@ -1,0 +1,9 @@
+{
+  "id": "performance-hints",
+  "name": "Performance hints",
+  "version": "1.0.0",
+  "description": "Finds work that runs every frame and slows the game: heavy natives in Wait(0) loops, network events and exports every frame, distance checks that never sleep, slow distance natives and database queries inside loops.",
+  "main": "plugin.js",
+  "permissions": ["files.read"],
+  "sidebar": { "title": "Performance", "page": "sidebar.html", "icon": "icon.svg" }
+}

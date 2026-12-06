@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css"></head>
+<body>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/runner.js"></script>
+<script src="/listpage.js"></script>
+<script src="/analyze.js"></script>
+<script>
+var TITLES = {
+  "sec-client-value": "Uses a value sent by the client", "sec-no-check": "No check before a reward", "sec-client-player": "Trusts a player id from the client",
+  "sec-sql": "SQL built from strings", "sec-exec": "Runs a command or code built at runtime", "sec-webhook": "Discord webhook in the code", "sec-broadcast": "Private data sent to every player",
+};
+var ORDER = { error: 0, warning: 1, info: 2 };
+DRList.mount({
+  placeholder: "Filter by file or text",
+  tabs: [{ id: "problems", label: "Problems" }, { id: "notes", label: "Notes" }],
+  analyze: SecurityChecks.analyze,
+  summary: function (r) {
+    var c = DRRunner.counts(r.problems);
+    return (c.error + c.warning) + " problems and " + c.info + " notes. These are hints: check each one by reading the code.";
+  },
+  items: function (r, tab) {
+    return r.problems.filter(function (p) { return tab === "notes" ? p.severity === "info" : p.severity !== "info"; })
+      .sort(function (a, b) { return ORDER[a.severity] - ORDER[b.severity] || a.rel.localeCompare(b.rel) || a.line - b.line; })
+      .map(function (p) {
+        return { title: TITLES[p.code] || p.code, badges: [{ text: p.severity === "error" ? "serious" : p.severity === "warning" ? "warning" : "note", cls: p.severity === "info" ? "" : "warn" }],
+          text: p.message, search: p.rel + " " + p.message, sections: [{ label: "Where", refs: [{ rel: p.rel, line: p.line }] }] };
+      });
+  },
+  empty: function (r, tab) { return tab === "notes" ? "No notes." : "No security problems found."; },
+});
+</script>
+</body></html>

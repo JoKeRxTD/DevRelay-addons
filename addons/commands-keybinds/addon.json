@@ -1,1 +1,1 @@
-{ "tags": ["FiveM", "Lua", "Commands", "Keybinds"], "minApp": "1.15.0" }
+{"tags":["FiveM","Lua","Commands","Keybinds"],"minApp":"1.15.0","changes":"Updated shared code used by the new addons. No visible changes."}

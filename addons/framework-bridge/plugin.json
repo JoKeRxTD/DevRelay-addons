@@ -1,0 +1,8 @@
+{
+  "id": "framework-bridge",
+  "name": "Framework bridge",
+  "version": "1.0.0",
+  "description": "Adds a bridge/ folder to a resource with one set of functions that work on Qbox, ESX and QBCore: players, jobs, money, items (ox_inventory too) and notifications. The manifest is updated for you.",
+  "main": "plugin.js",
+  "permissions": ["files.read", "files.write", "terminal"]
+}

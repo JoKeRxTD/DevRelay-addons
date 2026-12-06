@@ -146,6 +146,104 @@
 
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
+  /* Lua blocks, using masked code (comments and string contents blanked).
+     blockEnd: index just after the "end"/"until" closing the first block that opens at or after from.
+     blocks: every function/if/for/while/do/repeat block between from and to: [{ kw, start, end }]. */
+  var BLOCK = /\b(function|if|while|for|do|repeat|end|until)\b/g;
+  function blockEnd(masked, from) {
+    var re = new RegExp(BLOCK.source, "g"), depth = 0, m;
+    re.lastIndex = from;
+    while ((m = re.exec(masked))) {
+      var w = m[1];
+      if (w === "while" || w === "for") continue;
+      if (w === "end" || w === "until") { depth--; if (depth <= 0) return m.index + w.length; }
+      else depth++;
+    }
+    return masked.length;
+  }
+  function blocks(masked, from, to) {
+    var re = new RegExp(BLOCK.source, "g"), stack = [], out = [], m, pendingLoop = null;
+    re.lastIndex = from;
+    while ((m = re.exec(masked)) && m.index < to) {
+      var w = m[1];
+      if (w === "while" || w === "for") { pendingLoop = { kw: w, start: m.index }; continue; }
+      if (w === "end" || w === "until") { var b = stack.pop(); if (b) { b.end = m.index + w.length; out.push(b); } continue; }
+      if (w === "do" && pendingLoop) { stack.push(pendingLoop); pendingLoop = null; continue; }
+      stack.push({ kw: w, start: m.index });
+    }
+    return out;
+  }
+
+  /* Parses a Lua table literal whose "{" is at open. Returns { entries, end } where each entry is
+     { key, index (of the key), valueIndex, table (nested result) or raw (text) }. Positional values get key null. */
+  function parseTable(code, open) {
+    var entries = [], i = open + 1, n = code.length;
+    function skipSpace() { while (i < n && /[\s,;]/.test(code[i])) i++; }
+    function skipValue() {
+      var depth = 0;
+      for (; i < n; i++) {
+        var c = code[i];
+        if (c === '"' || c === "'") { i++; while (i < n && code[i] !== c && code[i] !== "\n") i += code[i] === "\\" ? 2 : 1; continue; }
+        if (c === "[" && /^\[=*\[/.test(code.slice(i, i + 12))) { var lv = /^\[(=*)\[/.exec(code.slice(i, i + 12))[1], e = code.indexOf("]" + lv + "]", i); i = e < 0 ? n : e + lv.length + 1; continue; }
+        if (c === "{" || c === "(" || c === "[") depth++;
+        else if (c === "}" || c === ")" || c === "]") { if (depth === 0) return; depth--; }
+        else if ((c === "," || c === ";") && depth === 0) return;
+      }
+    }
+    for (var guard = 0; guard < 100000; guard++) {
+      skipSpace();
+      if (i >= n || code[i] === "}") break;
+      var key = null, keyIndex = i, m;
+      var rest = code.slice(i, i + 300);
+      if ((m = /^\[\s*(['"])((?:\\.|(?!\1)[^\\\n])*)\1\s*\]\s*=(?!=)\s*/.exec(rest)) || (m = /^\[\s*(-?\d+)\s*\]\s*=(?!=)\s*/.exec(rest))) { key = m[2] != null ? m[2] : m[1]; i += m[0].length; }
+      else if ((m = /^([A-Za-z_]\w*)\s*=(?!=)\s*/.exec(rest))) { key = m[1]; i += m[0].length; }
+      var entry = { key: key, index: keyIndex, valueIndex: i };
+      if (code[i] === "{") { entry.table = parseTable(code, i); i = entry.table.end + 1; }
+      else { var s = i; skipValue(); entry.raw = code.slice(s, i).trim(); }
+      entries.push(entry);
+      if (code[i] === "}") break;
+    }
+    return { entries: entries, end: Math.min(i, n - 1) };
+  }
+  /* A field's value from a parsed table as a plain value (strings unquoted, numbers, booleans). */
+  function tableValue(table, key) {
+    var e = table && table.entries.find(function (x) { return x.key === key; });
+    if (!e || e.raw == null) return null;
+    var m = /^(['"])((?:\\.|(?!\1)[^\\])*)\1$/.exec(e.raw);
+    if (m) return m[2];
+    if (/^-?\d+(\.\d+)?$/.test(e.raw)) return +e.raw;
+    if (e.raw === "true" || e.raw === "false") return e.raw === "true";
+    return e.raw;
+  }
+
+  function distance(a, b) {
+    if (Math.abs(a.length - b.length) > 3) return 9;
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) d[i] = [i];
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  /* The closest name in list (at most 2 edits away), for "Did you mean" hints. */
+  function closest(name, list) {
+    var best = null, score = 3, low = name.toLowerCase();
+    list.forEach(function (x) { if (x === name) return; var d = x.toLowerCase() === low ? 0 : distance(low, x.toLowerCase()); if (d < score) { score = d; best = x; } });
+    return best;
+  }
+
+  /* Reads non-Lua files whose path contains query and matches the extension RegExp. */
+  async function loadFiles(devrelay, query, ext, limit) {
+    var list = (await devrelay.files.list(query)).filter(function (f) { return ext.test(f) && !/(^|\/)(node_modules|\.git|cache)\//.test(f); }).slice(0, limit || 400), out = [];
+    for (var k = 0; k < list.length; k += 12) {
+      var batch = list.slice(k, k + 12);
+      var texts = await Promise.all(batch.map(function (rel) { return devrelay.files.read(rel).catch(function () { return null; }); }));
+      batch.forEach(function (rel, j) { if (texts[j] != null) out.push({ rel: rel, text: texts[j] }); });
+    }
+    return out;
+  }
+
   root.DRLua = { stripComments: stripComments, position: position, parseManifest: parseManifest, sideFromPath: sideFromPath, loadProject: loadProject,
-    update: update, inCode: inCode, resourceOf: resourceOf, dirOf: dirOf, baseName: baseName, globRe: globRe, STR: STR, escapeHtml: escapeHtml };
+    update: update, inCode: inCode, resourceOf: resourceOf, dirOf: dirOf, baseName: baseName, globRe: globRe, STR: STR, escapeHtml: escapeHtml,
+    blockEnd: blockEnd, blocks: blocks, parseTable: parseTable, tableValue: tableValue, distance: distance, closest: closest, loadFiles: loadFiles };
 })(typeof window !== "undefined" ? window : globalThis);

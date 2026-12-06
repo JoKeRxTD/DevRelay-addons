@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css"></head>
+<body>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/runner.js"></script>
+<script src="/listpage.js"></script>
+<script src="/analyze.js"></script>
+<script>
+DRList.mount({
+  placeholder: "Filter events",
+  analyze: EventMatcher.analyze,
+  summary: function (r) {
+    var bad = r.events.filter(function (e) { return e.problems.length; }).length;
+    return r.events.length + " events, " + (bad ? bad + " with problems." : "no problems.") + " Events from frameworks and resources outside the project are listed but not checked.";
+  },
+  items: function (r) {
+    return r.events.map(function (e) {
+      var sides = {};
+      e.listeners.forEach(function (l) { sides[l.side] = 1; });
+      return {
+        title: e.name, mono: true, search: e.name,
+        badges: (e.problems.length ? [{ text: e.problems.length + " problem" + (e.problems.length > 1 ? "s" : ""), cls: "warn" }] : e.ours ? [{ text: "matched", cls: "ok" }] : [{ text: "external" }]),
+        problems: e.problems,
+        sections: [
+          { label: "Listened for", refs: e.listeners.map(function (l) { return { rel: l.rel, line: l.line, side: l.side, note: l.kind === "net" ? "" : "AddEventHandler" }; }), empty: "Not in this project" },
+          { label: "Triggered", refs: e.triggers.map(function (t) { return { rel: t.rel, line: t.line, side: t.side, note: "to " + t.to + (t.target === "-1" ? " (everyone)" : "") }; }), empty: "Never" },
+        ],
+      };
+    });
+  },
+  empty: function (r) { return r.events.length ? "No events match." : "No events found in this project."; },
+});
+</script>
+</body></html>

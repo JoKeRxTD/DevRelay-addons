@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/ui.css"></head>
+<body>
+<script src="/__devrelay.js"></script>
+<script src="/lua.js"></script>
+<script src="/fivem-scan.js"></script>
+<script src="/runner.js"></script>
+<script src="/listpage.js"></script>
+<script src="/analyze.js"></script>
+<script>
+var TITLES = {
+  "perf-heavy": "Slow native every frame", "perf-ped": "PlayerPedId() every frame", "perf-net": "Network event every frame", "perf-export": "Export call every frame",
+  "perf-hash": "GetHashKey every frame", "perf-print": "print() every frame", "perf-file": "File read every frame", "perf-sleep": "Distance loop that never sleeps",
+  "perf-distance": "Slow distance native", "perf-sql-loop": "Database query in a loop",
+};
+DRList.mount({
+  placeholder: "Filter by file or text",
+  tabs: [{ id: "file", label: "By file" }, { id: "kind", label: "By kind" }],
+  analyze: PerformanceHints.analyze,
+  summary: function (r) { var c = DRRunner.counts(r.problems); return r.loops + " loops run every frame. " + c.warning + " warnings, " + c.info + " hints."; },
+  items: function (r, tab) {
+    var groups = {};
+    r.problems.forEach(function (p) { var k = tab === "file" ? p.rel : p.code; (groups[k] = groups[k] || []).push(p); });
+    return Object.keys(groups).sort().map(function (k) {
+      var list = groups[k], warn = list.filter(function (p) { return p.severity === "warning"; }).length;
+      return {
+        title: tab === "file" ? k : TITLES[k] || k, mono: tab === "file", search: k + " " + list.map(function (p) { return p.message; }).join(" "),
+        badges: [{ text: list.length + (list.length === 1 ? " hint" : " hints") }].concat(warn ? [{ text: warn + " warning" + (warn > 1 ? "s" : ""), cls: "warn" }] : []),
+        flagged: warn > 0,
+        sections: [{ label: "Where", refs: list.map(function (p) { return { rel: p.rel, line: p.line, note: tab === "file" ? TITLES[p.code] : "" }; }) }],
+        text: tab === "kind" ? list[0].message : "",
+      };
+    });
+  },
+  problemsLabel: "Only warnings",
+  empty: function (r) { return r.problems.length ? "Nothing matches." : "No performance problems found."; },
+});
+</script>
+</body></html>
